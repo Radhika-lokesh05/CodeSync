@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeSync — LeetCode to GitHub</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Application Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <defs>
+                <linearGradient id="codesyncLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#8B5CF6" />
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#codesyncLogoGrad)" />
+              <path
+                d="M12.5 13L7.5 18L12.5 23M23.5 13L28.5 18L23.5 23"
+                stroke="#F8FAFC"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M20.5 11.5L15.5 24.5"
+                stroke="#E0E7FF"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <div class="brand-title-row">
+              <h1 class="brand-title">CodeSync</h1>
+              <span class="version-pill">v0.1.0</span>
+            </div>
+            <p class="brand-subtitle">LeetCode &rarr; GitHub Sync</p>
+          </div>
+        </div>
+
+        <button
+          id="header-settings-btn"
+          class="icon-btn"
+          type="button"
+          title="Open Settings"
+          aria-label="Open Settings"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.84 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Section Navigation Bar -->
+      <nav class="tab-nav" aria-label="CodeSync sections" role="tablist">
+        <button
+          class="tab-btn is-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-tab="dashboard"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="github"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.32 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </button>
+
+        <button
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="leetcode"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span>LeetCode</span>
+        </button>
+
+        <button
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="history"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+          <span>History</span>
+        </button>
+      </nav>
+
+      <!-- Scrollable View Container -->
+      <main class="view-container">
+        <!-- ================================================================ -->
+        <!-- SECTION 1: DASHBOARD                                             -->
+        <!-- ================================================================ -->
+        <section id="section-dashboard" class="view-panel is-active" role="tabpanel" aria-label="Dashboard">
+          <!-- Connection Status Cards -->
+          <div class="status-grid">
+            <article class="card status-card" id="github-status-card">
+              <div class="card-top">
+                <span class="card-icon card-icon--purple" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.32 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+                  </svg>
+                </span>
+                <span id="github-conn-pill" class="pill pill--warning">Checking...</span>
+              </div>
+              <h2 class="card-label">GitHub Status</h2>
+              <p id="github-conn-detail" class="card-detail mono">Loading status...</p>
+            </article>
+
+            <article class="card status-card" id="leetcode-status-card">
+              <div class="card-top">
+                <span class="card-icon card-icon--blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                </span>
+                <span id="leetcode-conn-pill" class="pill pill--warning">Checking...</span>
+              </div>
+              <h2 class="card-label">LeetCode Status</h2>
+              <p id="leetcode-conn-detail" class="card-detail mono">Loading status...</p>
+            </article>
+          </div>
+
+          <!-- Total Problems Synchronized + Upload Stats + Synchronization Status -->
+          <article class="card hero-card">
+            <div class="hero-top">
+              <div>
+                <span class="hero-kicker">Total Synchronized Problems</span>
+                <div class="hero-metric-row">
+                  <span id="total-synced-count" class="hero-metric">0</span>
+                  <span id="weekly-delta" class="delta-badge">branch: main</span>
+                </div>
+              </div>
+
+              <div class="difficulty-stack" aria-label="Difficulty breakdown">
+                <span class="diff-chip diff-chip--easy"><strong id="easy-count">0</strong> Easy</span>
+                <span class="diff-chip diff-chip--medium"><strong id="medium-count">0</strong> Med</span>
+                <span class="diff-chip diff-chip--hard"><strong id="hard-count">0</strong> Hard</span>
+              </div>
+            </div>
+
+            <div class="upload-stats-row" aria-label="Upload summary">
+              <div class="upload-stat upload-stat--success">
+                <span class="upload-stat-label">Successful Uploads</span>
+                <strong id="success-uploads-count" class="upload-stat-value">0</strong>
+              </div>
+              <div class="upload-stat upload-stat--failed">
+                <span class="upload-stat-label">Failed Uploads</span>
+                <strong id="failed-uploads-count" class="upload-stat-value">0</strong>
+              </div>
+            </div>
+
+            <div class="sync-status-bar">
+              <div class="sync-status-left">
+                <span id="sync-dot" class="status-dot status-dot--ready" aria-hidden="true"></span>
+                <div>
+                  <span class="sync-status-title">Synchronization Status:</span>
+                  <strong id="sync-status-text" class="sync-status-value">Ready</strong>
+                </div>
+              </div>
+              <span id="last-sync-time" class="sync-timestamp">Never</span>
+            </div>
+
+            <div id="sync-progress-wrap" class="sync-progress-wrap" hidden>
+              <div class="sync-progress-track">
+                <div id="sync-progress-fill" class="sync-progress-fill"></div>
+              </div>
+            </div>
+
+            <div id="sync-result-banner" class="sync-result-banner" hidden>
+              <p id="sync-result-text" class="sync-result-text"></p>
+              <div id="sync-result-actions" class="sync-result-actions"></div>
+            </div>
+          </article>
+
+          <!-- Dashboard Primary Action Buttons -->
+          <div class="action-bar" aria-label="Quick actions">
+            <button id="connect-github-btn" class="btn btn--outline-purple" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.32 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+              </svg>
+              <span id="connect-github-label">Connect GitHub</span>
+            </button>
+
+            <button id="manual-sync-btn" class="btn btn--gradient" type="button">
+              <svg id="manual-sync-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+              </svg>
+              <span id="manual-sync-label">Sync Now</span>
+            </button>
+
+            <button id="dashboard-settings-btn" class="btn btn--secondary" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.84 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+              <span>Settings</span>
+            </button>
+          </div>
+
+          <!-- Recent Synchronized Problems (with Search & Language Filter) -->
+          <article class="card list-card">
+            <div class="section-head">
+              <h2 class="section-title">Recently Synchronized Problems</h2>
+              <button id="view-all-history-btn" class="link-btn" type="button">
+                View all &rarr;
+              </button>
+            </div>
+
+            <div class="dashboard-filters">
+              <input
+                id="dashboard-search-input"
+                class="field-input field-input--compact"
+                type="search"
+                placeholder="Search by problem title..."
+                aria-label="Search recently synchronized problems by title"
+              />
+              <select
+                id="dashboard-lang-filter"
+                class="field-input field-input--compact"
+                aria-label="Filter by programming language"
+              >
+                <option value="all">All Languages</option>
+              </select>
+            </div>
+
+            <ul id="recent-problems-list" class="problem-list"></ul>
+          </article>
+
+          <!-- Historical Synchronization Section -->
+          <article id="historical-sync-section" class="card list-card" aria-label="Historical Sync">
+            <div class="section-head">
+              <div class="hist-title-group">
+                <h2 class="section-title">Historical Sync</h2>
+                <span id="hist-queue-count" class="hist-count-pill">0 staged</span>
+              </div>
+              <button id="hist-clear-btn" class="link-btn" type="button">Clear</button>
+            </div>
+
+            <p class="hist-hint">
+              Scan your open authenticated LeetCode submissions page or import local solution files, review code, detect duplicates, and upload selected solutions.
+            </p>
+
+            <div class="hist-toolbar">
+              <button id="hist-scan-btn" class="btn btn--outline-blue btn--sm" type="button">
+                Scan LeetCode Tab
+              </button>
+              <button id="hist-import-btn" class="btn btn--outline-purple btn--sm" type="button">
+                Import Files
+              </button>
+              <input
+                id="hist-file-input"
+                type="file"
+                multiple
+                accept=".py,.cpp,.cc,.cxx,.c,.java,.js,.ts,.cs,.go,.rs,.kt,.swift,.rb,.scala,.php,.dart,.sql,.txt"
+                hidden
+              />
+            </div>
+
+            <div class="hist-batch-bar">
+              <label class="hist-select-all">
+                <input id="hist-select-all" type="checkbox" />
+                <span>Select Ready</span>
+              </label>
+              <div class="hist-batch-actions">
+                <button id="hist-check-dups-btn" class="btn btn--secondary btn--sm" type="button" disabled>
+                  Check Duplicates
+                </button>
+                <button id="hist-upload-selected-btn" class="btn btn--gradient btn--sm" type="button" disabled>
+                  Upload Selected (0)
+                </button>
+              </div>
+            </div>
+
+            <div id="hist-progress-wrap" class="sync-progress-wrap" hidden>
+              <div class="sync-progress-track">
+                <div id="hist-progress-fill" class="sync-progress-fill"></div>
+              </div>
+            </div>
+
+            <div id="hist-feedback" class="hist-feedback" role="status" hidden></div>
+
+            <!-- Inline Solution Review & Code Import Panel -->
+            <div id="hist-review-panel" class="review-panel" hidden>
+              <div class="section-head">
+                <strong class="review-heading">Review Solution</strong>
+                <button id="review-close-btn" class="link-btn" type="button">Close</button>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label class="field-label" for="review-number-input">Problem #</label>
+                  <input id="review-number-input" class="field-input field-input--compact mono" type="text" placeholder="0001" />
+                </div>
+                <div class="form-row">
+                  <label class="field-label" for="review-lang-select">Language</label>
+                  <select id="review-lang-select" class="field-input field-input--compact">
+                    <option value="python3">Python 3</option>
+                    <option value="python">Python</option>
+                    <option value="cpp">C++</option>
+                    <option value="java">Java</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="typescript">TypeScript</option>
+                    <option value="go">Go</option>
+                    <option value="rust">Rust</option>
+                    <option value="csharp">C#</option>
+                    <option value="c">C</option>
+                    <option value="kotlin">Kotlin</option>
+                    <option value="swift">Swift</option>
+                    <option value="ruby">Ruby</option>
+                    <option value="scala">Scala</option>
+                    <option value="php">PHP</option>
+                    <option value="dart">Dart</option>
+                    <option value="mysql">MySQL / SQL</option>
+                    <option value="postgresql">PostgreSQL</option>
+                    <option value="mssql">MS SQL Server</option>
+                    <option value="oraclesql">Oracle</option>
+                    <option value="pandas">Pandas</option>
+                    <option value="txt">Plain Text</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="review-title-input">Problem Title</label>
+                <input id="review-title-input" class="field-input field-input--compact" type="text" placeholder="Two Sum" />
+              </div>
+
+              <div class="review-meta-row">
+                <span id="review-date-label" class="review-meta-text"></span>
+                <span id="review-dup-badge" class="tag">Unchecked</span>
+              </div>
+              <p id="review-path-preview" class="problem-path"></p>
+
+              <div class="form-row">
+                <div class="section-head">
+                  <label class="field-label" for="review-code-input">Source Code</label>
+                  <button id="review-attach-file-btn" class="link-btn" type="button">Load local file...</button>
+                  <input
+                    id="review-file-input"
+                    type="file"
+                    accept=".py,.cpp,.cc,.cxx,.c,.java,.js,.ts,.cs,.go,.rs,.kt,.swift,.rb,.scala,.php,.dart,.sql,.txt"
+                    hidden
+                  />
+                </div>
+                <textarea
+                  id="review-code-input"
+                  class="field-input mono review-textarea"
+                  placeholder="Paste or load your accepted solution source code to review before uploading..."
+                ></textarea>
+              </div>
+
+              <label id="review-overwrite-row" class="hist-select-all" hidden>
+                <input id="review-overwrite-check" type="checkbox" />
+                <span>Confirm overwrite of existing GitHub solution</span>
+              </label>
+
+              <div class="hist-batch-actions">
+                <button id="review-save-btn" class="btn btn--secondary btn--sm" type="button">
+                  Save Review
+                </button>
+                <button id="review-upload-one-btn" class="btn btn--gradient btn--sm" type="button">
+                  Upload Solution
+                </button>
+              </div>
+            </div>
+
+            <ul id="historical-sync-list" class="problem-list"></ul>
+          </article>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 2: GITHUB SETTINGS                                       -->
+        <!-- ================================================================ -->
+        <section id="section-github" class="view-panel" role="tabpanel" aria-label="GitHub Settings" hidden>
+          <div class="panel-header">
+            <h2 class="panel-title">GitHub Settings</h2>
+            <p class="panel-subtitle">Manage your single target repository and connection settings.</p>
+          </div>
+
+          <article class="card account-card">
+            <div class="account-info">
+              <div class="avatar-badge avatar-badge--purple" aria-hidden="true">GH</div>
+              <div>
+                <p id="gh-settings-account" class="account-name">Not Connected</p>
+                <p id="gh-settings-status-text" class="account-meta">Open Full Options Page to configure token</p>
+              </div>
+            </div>
+            <button id="gh-toggle-conn-btn" class="btn btn--outline-purple btn--sm" type="button">
+              Add Token
+            </button>
+          </article>
+
+          <form id="github-settings-form" class="card form-card">
+            <div class="form-row">
+              <label class="field-label" for="gh-owner-input">Repository Owner</label>
+              <input id="gh-owner-input" class="field-input" type="text" placeholder="username" />
+            </div>
+
+            <div class="form-row">
+              <label class="field-label" for="gh-repo-input">Repository Name</label>
+              <input id="gh-repo-input" class="field-input" type="text" placeholder="leetcode-vault" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label class="field-label" for="gh-branch-input">Branch</label>
+                <input id="gh-branch-input" class="field-input mono" type="text" placeholder="main" />
+              </div>
+              <div class="form-row">
+                <label class="field-label" for="gh-path-input">Folder Path</label>
+                <input id="gh-path-input" class="field-input mono" type="text" placeholder="LeetCode-Solutions" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="field-label" for="gh-commit-input">Commit Template</label>
+              <input id="gh-commit-input" class="field-input mono" type="text" placeholder="Sync {id}. {title} ({difficulty})" />
+            </div>
+
+            <div class="form-footer">
+              <button id="open-full-options-btn" class="btn btn--secondary btn--sm" type="button">
+                Full Options Page
+              </button>
+              <button class="btn btn--gradient btn--sm" type="submit">
+                Save GitHub Settings
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 3: LEETCODE SETTINGS                                     -->
+        <!-- ================================================================ -->
+        <section id="section-leetcode" class="view-panel" role="tabpanel" aria-label="LeetCode Settings" hidden>
+          <div class="panel-header">
+            <h2 class="panel-title">LeetCode Settings</h2>
+            <p class="panel-subtitle">Configure submission detection and solution formatting preferences.</p>
+          </div>
+
+          <article class="card account-card">
+            <div class="account-info">
+              <div class="avatar-badge avatar-badge--blue" aria-hidden="true">LC</div>
+              <div>
+                <p id="lc-settings-account" class="account-name">LeetCode Observer</p>
+                <p id="lc-settings-status-text" class="account-meta">leetcode.com/problems/* listener</p>
+              </div>
+            </div>
+            <button id="lc-toggle-conn-btn" class="btn btn--outline-blue btn--sm" type="button">
+              Pause Auto-Sync
+            </button>
+          </article>
+
+          <form id="leetcode-settings-form" class="card form-card">
+            <label class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Auto-Sync Accepted Solutions</span>
+                <span class="toggle-desc">Automatically push code when LeetCode shows Accepted.</span>
+              </div>
+              <input id="lc-autosync-toggle" class="toggle-input" type="checkbox" />
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Include Problem README.md</span>
+                <span class="toggle-desc">Save problem statement, examples, and constraints.</span>
+              </div>
+              <input id="lc-readme-toggle" class="toggle-input" type="checkbox" />
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Attach Runtime &amp; Memory Stats</span>
+                <span class="toggle-desc">Append submission metrics to the commit message.</span>
+              </div>
+              <input id="lc-metrics-toggle" class="toggle-input" type="checkbox" />
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+
+            <div class="form-row">
+              <label class="field-label" for="lc-folder-mode">Folder Organization</label>
+              <select id="lc-folder-mode" class="field-input">
+                <option value="number-slug">By Problem Number &amp; Slug (0001-two-sum)</option>
+                <option value="difficulty">By Difficulty (medium/0146-lru-cache)</option>
+                <option value="language">By Language (python3/two-sum.py)</option>
+              </select>
+            </div>
+
+            <div class="form-footer form-footer--end">
+              <button class="btn btn--gradient btn--sm" type="submit">
+                Save LeetCode Settings
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 4: SYNCHRONIZATION HISTORY                               -->
+        <!-- ================================================================ -->
+        <section id="section-history" class="view-panel" role="tabpanel" aria-label="Synchronization History" hidden>
+          <div class="panel-header">
+            <h2 class="panel-title">Synchronization History</h2>
+            <p class="panel-subtitle">Local log of every synchronized and failed LeetCode upload.</p>
+          </div>
+
+          <div class="history-controls">
+            <div class="dashboard-filters">
+              <input
+                id="history-search-input"
+                class="field-input field-input--compact"
+                type="search"
+                placeholder="Search by problem title..."
+                aria-label="Search synchronization history by problem title"
+              />
+              <select
+                id="history-lang-filter"
+                class="field-input field-input--compact"
+                aria-label="Filter synchronization history by programming language"
+              >
+                <option value="all">All Languages</option>
+              </select>
+            </div>
+            <div class="filter-pills" role="group" aria-label="Filter by upload status">
+              <button class="filter-pill is-active" type="button" data-filter="all">All</button>
+              <button class="filter-pill" type="button" data-filter="success">Successful</button>
+              <button class="filter-pill" type="button" data-filter="failed">Failed</button>
+            </div>
+          </div>
+
+          <article class="card list-card">
+            <div class="section-head">
+              <span id="history-count-label" class="history-summary">Showing 0 records</span>
+              <button id="refresh-history-btn" class="link-btn" type="button">
+                Refresh
+              </button>
+            </div>
+            <ul id="history-problems-list" class="problem-list"></ul>
+          </article>
+        </section>
+      </main>
+
+      <!-- Non-intrusive Toast Notification -->
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

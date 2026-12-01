@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeSync — GitHub Settings &amp; Verification</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="40" height="40" fill="none">
+              <defs>
+                <linearGradient id="optLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#8B5CF6" />
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#optLogoGrad)" />
+              <path
+                d="M12.5 13L7.5 18L12.5 23M23.5 13L28.5 18L23.5 23"
+                stroke="#F8FAFC"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M20.5 11.5L15.5 24.5"
+                stroke="#E0E7FF"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1>CodeSync — GitHub Integration</h1>
+            <p class="subtitle">
+              Connect a fine-grained GitHub Personal Access Token and verify your single target repository.
+            </p>
+          </div>
+        </div>
+        <span id="connection-badge" class="badge badge--pending">Not Connected</span>
+      </header>
+
+      <!-- Security & Fine-Grained PAT Instructions -->
+      <aside class="callout callout--security" aria-label="Token setup and security notice">
+        <h2>Required Fine-Grained Token Setup &amp; Security Notice</h2>
+        <p>
+          CodeSync never creates tokens automatically. Generate your own
+          <strong>fine-grained Personal Access Token</strong> on GitHub under
+          <em>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</em>:
+        </p>
+        <ul>
+          <li><strong>Repository access:</strong> Select <em>Only select repositories</em> and choose <strong>one repository</strong> for your LeetCode solutions.</li>
+          <li><strong>Repository permissions:</strong> Grant <code>Contents: Read and write</code> and <code>Metadata: Read</code>.</li>
+        </ul>
+        <p class="security-note">
+          <strong>Storage Security Limitation:</strong> Your token is stored locally via
+          <code>chrome.storage.local</code> (never synced to Google Cloud, never hardcoded, and never logged).
+          However, Chrome extension local storage is stored unencrypted on disk inside your local browser profile.
+          Always use a single-repository fine-grained PAT with minimal permissions and a finite expiration date.
+        </p>
+      </aside>
+
+      <!-- GitHub Authentication & Repository Configuration Form -->
+      <form id="settings-form" class="card" novalidate>
+        <section class="section">
+          <h2>1. GitHub Authentication</h2>
+
+          <div class="field">
+            <label for="github-token">Fine-Grained Personal Access Token (PAT)</label>
+            <div class="input-group">
+              <input
+                id="github-token"
+                name="token"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="github_pat_..."
+              />
+              <button id="toggle-token-btn" class="btn btn--ghost" type="button">
+                Show
+              </button>
+              <button id="load-repos-btn" class="btn btn--secondary" type="button">
+                Load Repositories
+              </button>
+            </div>
+            <small id="token-status" class="field-note"></small>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>2. Target Repository (Single Repository Workflow)</h2>
+          <p class="hint">
+            Enter your GitHub username and either select an authorized repository from the list or type the repository name.
+          </p>
+
+          <div class="field">
+            <label for="repo-select">Select Accessible Repository (Optional helper)</label>
+            <select id="repo-select" disabled>
+              <option value="">Click "Load Repositories" after entering your token...</option>
+            </select>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="repo-owner">GitHub Username / Owner</label>
+              <input
+                id="repo-owner"
+                name="repoOwner"
+                type="text"
+                placeholder="octocat"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="repo-name">Repository Name</label>
+              <input
+                id="repo-name"
+                name="repoName"
+                type="text"
+                placeholder="leetcode-solutions"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="repo-branch">Target Branch</label>
+              <input
+                id="repo-branch"
+                name="branch"
+                type="text"
+                placeholder="main"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="base-path">Base Folder Path</label>
+              <input
+                id="base-path"
+                name="basePath"
+                type="text"
+                placeholder="LeetCode-Solutions"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>3. Synchronization Preferences</h2>
+
+          <div class="field">
+            <label for="commit-template">Commit Message Template</label>
+            <input
+              id="commit-template"
+              name="commitMessageTemplate"
+              type="text"
+              placeholder="Sync {id}. {title} ({difficulty})"
+            />
+            <small class="field-note">
+              Placeholders: <code>{id}</code>, <code>{title}</code>,
+              <code>{difficulty}</code>, <code>{language}</code>
+            </small>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="auto-sync" name="autoSync" type="checkbox" />
+            <span>Automatically sync accepted submissions (when LeetCode integration is enabled)</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input id="include-readme" name="includeReadme" type="checkbox" />
+            <span>Create/update a problem <code>README.md</code> alongside the solution file</span>
+          </label>
+        </section>
+
+        <div id="form-feedback" class="feedback" role="status" aria-live="polite"></div>
+
+        <footer class="form-actions">
+          <button id="clear-token-btn" class="btn btn--danger" type="button">
+            Disconnect &amp; Clear Token
+          </button>
+          <div class="right-actions">
+            <button id="verify-btn" class="btn btn--secondary" type="button">
+              Verify Saved Connection
+            </button>
+            <button id="save-btn" class="btn btn--gradient" type="submit">
+              Validate &amp; Save
+            </button>
+          </div>
+        </footer>
+      </form>
+
+      <!-- Sample File Integration Test Card -->
+      <section class="card test-card" aria-label="Sample file upload test">
+        <div class="test-header">
+          <div>
+            <h2>4. Test GitHub Upload (Sample Solution File)</h2>
+            <p class="hint">
+              Before connecting LeetCode, verify create/update commits by uploading a sample
+              <code>1. Two Sum</code> Python file to your authorized repository.
+            </p>
+          </div>
+          <button id="upload-sample-btn" class="btn btn--gradient" type="button" disabled>
+            Upload Sample File
+          </button>
+        </div>
+
+        <div id="sample-upload-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
